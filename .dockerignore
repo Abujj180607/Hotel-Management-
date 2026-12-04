@@ -1,0 +1,8 @@
+.git
+.DS_Store
+.env
+.env.*
+*.sql
+backend/hotel-management/.gradle
+backend/hotel-management/build
+backend/hotel-management/bin
