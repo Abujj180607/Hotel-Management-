@@ -84,6 +84,8 @@ export const api = {
 		csrf: () => request("/auth/csrf"),
 		login: (username, password) =>
 			request("/auth/login", { method: "POST", body: JSON.stringify({ username, password }) }),
+		register: (payload) =>
+			request("/auth/register", { method: "POST", body: JSON.stringify(payload) }),
 		logout: () => request("/auth/logout", { method: "POST" }),
 	},
 
@@ -148,5 +150,12 @@ export const api = {
 		create: (payload) => request("/employees", { method: "POST", body: JSON.stringify(payload) }),
 		update: (id, payload) => request(`/employees/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
 		remove: (id) => request(`/employees/${id}`, { method: "DELETE" }),
+	},
+
+	users: {
+		getAll: () => request("/users"),
+		getById: (id) => request(`/users/${id}`),
+		create: (payload) => request("/users", { method: "POST", body: JSON.stringify(payload) }),
+		update: (id, payload) => request(`/users/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
 	},
 };

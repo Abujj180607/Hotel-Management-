@@ -531,3 +531,35 @@
 	font-size: 12px;
 	font-weight: 600;
 }
+
+.alert-success {
+	background-color: var(--status-success-bg);
+	color: var(--status-success-text);
+	border: 1px solid #B7E1CD;
+	border-radius: var(--radius-sm);
+	padding: 10px 12px;
+	font-size: 13px;
+	margin-bottom: 16px;
+}
+
+.auth-switch {
+	margin-top: 16px;
+	text-align: center;
+	font-size: 13px;
+	color: var(--text-secondary);
+}
+
+.link-btn {
+	background: none;
+	border: none;
+	color: var(--accent-brass);
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	padding: 0 4px;
+}
+
+.link-btn:hover {
+	text-decoration: underline;
+}

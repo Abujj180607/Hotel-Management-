@@ -7,6 +7,7 @@ import { renderBookings } from "./views/bookings.js";
 import { renderCustomers } from "./views/customers.js";
 import { renderPayments } from "./views/payments.js";
 import { renderEmployees } from "./views/employees.js";
+import { renderUsers } from "./views/users.js";
 
 const VIEW_HANDLERS = {
 	dashboard: renderDashboard,
@@ -15,6 +16,7 @@ const VIEW_HANDLERS = {
 	customers: renderCustomers,
 	payments: renderPayments,
 	employees: renderEmployees,
+	users: renderUsers,
 };
 
 export function setApiStatus(online) {
@@ -57,13 +59,21 @@ function closeSidebar() {
 function showLoginScreen() {
 	state.user = null;
 	document.getElementById("appShell")?.classList.add("hidden");
+	document.getElementById("registerView")?.classList.add("hidden");
 	document.getElementById("loginView")?.classList.remove("hidden");
 	document.getElementById("currentUserBadge")?.classList.add("hidden");
 	document.getElementById("logoutBtn")?.classList.add("hidden");
 }
 
+function showRegisterScreen() {
+	document.getElementById("loginView")?.classList.add("hidden");
+	document.getElementById("registerError")?.classList.add("hidden");
+	document.getElementById("registerSuccess")?.classList.add("hidden");
+	document.getElementById("registerView")?.classList.remove("hidden");
+}
+
 const ROLE_VIEWS = {
-	ADMIN: ["dashboard", "rooms", "bookings", "customers", "payments", "employees"],
+	ADMIN: ["dashboard", "rooms", "bookings", "customers", "payments", "employees", "users"],
 	STAFF: ["dashboard", "rooms", "bookings", "customers", "payments"],
 	CUSTOMER: ["rooms", "bookings", "payments"],
 };
@@ -193,7 +203,76 @@ function initShell() {
 	});
 
 	initLoginForm();
+	initRegisterForm();
 	checkSessionAndBoot();
+}
+
+function initRegisterForm() {
+	const showRegBtn = document.getElementById("showRegisterBtn");
+	const showLoginBtn = document.getElementById("showLoginBtn");
+	const form = document.getElementById("registerForm");
+	const errorBox = document.getElementById("registerError");
+	const successBox = document.getElementById("registerSuccess");
+	const submitBtn = document.getElementById("registerSubmitBtn");
+	const regPassword = document.getElementById("regPassword");
+	const toggleRegBtn = document.getElementById("toggleRegPasswordBtn");
+
+	showRegBtn?.addEventListener("click", showRegisterScreen);
+	showLoginBtn?.addEventListener("click", showLoginScreen);
+
+	toggleRegBtn?.addEventListener("click", () => {
+		if (!regPassword) return;
+		const isPassword = regPassword.type === "password";
+		regPassword.type = isPassword ? "text" : "password";
+		toggleRegBtn.textContent = isPassword ? "Hide" : "Show";
+	});
+
+	form?.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		errorBox?.classList.add("hidden");
+		successBox?.classList.add("hidden");
+
+		const password = form.password.value;
+		const confirmPassword = form.confirmPassword.value;
+		if (password !== confirmPassword) {
+			if (errorBox) {
+				errorBox.textContent = "Passwords do not match.";
+				errorBox.classList.remove("hidden");
+			}
+			return;
+		}
+
+		const payload = {
+			firstName: form.firstName.value.trim(),
+			lastName: form.lastName.value.trim(),
+			username: form.username.value.trim(),
+			email: form.email.value.trim(),
+			phone: form.phone.value.trim(),
+			address: form.address.value.trim() || null,
+			password,
+		};
+
+		submitBtn.disabled = true;
+		submitBtn.textContent = "Creating account...";
+
+		try {
+			await api.auth.register(payload);
+			form.reset();
+			if (successBox) {
+				successBox.textContent = "Account created successfully. You can now sign in.";
+				successBox.classList.remove("hidden");
+			}
+		} catch (err) {
+			const fieldMsg = err.fieldErrors ? Object.values(err.fieldErrors)[0] : null;
+			if (errorBox) {
+				errorBox.textContent = fieldMsg || err.message || "Registration failed.";
+				errorBox.classList.remove("hidden");
+			}
+		} finally {
+			submitBtn.disabled = false;
+			submitBtn.textContent = "Create Account";
+		}
+	});
 }
 
 document.addEventListener("DOMContentLoaded", initShell);

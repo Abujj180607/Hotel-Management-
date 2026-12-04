@@ -39,6 +39,72 @@
 					Sign In
 				</button>
 			</form>
+			<div class="auth-switch">
+				<span>Don't have an account?</span>
+				<button class="link-btn" id="showRegisterBtn" type="button">Register</button>
+			</div>
+		</div>
+	</section>
+
+	<section class="login-screen hidden" id="registerView" aria-label="Create customer account">
+		<div class="login-card" style="max-width: 520px;">
+			<div class="login-brand">
+				<div class="brand-mark" aria-hidden="true">RV</div>
+				<div>
+					<h1 class="login-title">RV College Of Hotel Management</h1>
+					<p class="login-subtitle">Guest Account Registration</p>
+				</div>
+			</div>
+
+			<div class="alert-error hidden" id="registerError" role="alert"></div>
+			<div class="alert-success hidden" id="registerSuccess" role="status"></div>
+
+			<form id="registerForm" novalidate>
+				<div class="form-grid">
+					<div class="form-field">
+						<label class="form-label" for="regFirstName">First Name</label>
+						<input class="input" id="regFirstName" name="firstName" required />
+					</div>
+					<div class="form-field">
+						<label class="form-label" for="regLastName">Last Name</label>
+						<input class="input" id="regLastName" name="lastName" required />
+					</div>
+					<div class="form-field">
+						<label class="form-label" for="regUsername">Username</label>
+						<input class="input" id="regUsername" name="username" autocomplete="username" required />
+					</div>
+					<div class="form-field">
+						<label class="form-label" for="regEmail">Email</label>
+						<input class="input" id="regEmail" name="email" type="email" required />
+					</div>
+					<div class="form-field">
+						<label class="form-label" for="regPhone">Phone Number</label>
+						<input class="input" id="regPhone" name="phone" required placeholder="+1 555-000-1234" />
+					</div>
+					<div class="form-field">
+						<label class="form-label" for="regAddress">Address (Optional)</label>
+						<input class="input" id="regAddress" name="address" />
+					</div>
+					<div class="form-field">
+						<label class="form-label" for="regPassword">Password</label>
+						<div class="password-wrap">
+							<input class="input" id="regPassword" name="password" type="password" autocomplete="new-password" required />
+							<button class="password-toggle" id="toggleRegPasswordBtn" type="button">Show</button>
+						</div>
+					</div>
+					<div class="form-field">
+						<label class="form-label" for="regConfirmPassword">Confirm Password</label>
+						<input class="input" id="regConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required />
+					</div>
+				</div>
+				<button class="btn btn-primary login-submit" id="registerSubmitBtn" type="submit" style="margin-top: 16px;">
+					Create Account
+				</button>
+			</form>
+			<div class="auth-switch">
+				<span>Already have an account?</span>
+				<button class="link-btn" id="showLoginBtn" type="button">Sign In</button>
+			</div>
 		</div>
 	</section>
 
@@ -81,6 +147,10 @@
 				<button class="nav-item" data-view="employees" type="button">
 					<span class="nav-icon" aria-hidden="true">&#9874;</span>
 					<span>Employees</span>
+				</button>
+				<button class="nav-item" data-view="users" type="button">
+					<span class="nav-icon" aria-hidden="true">&#9881;</span>
+					<span>User Management</span>
 				</button>
 			</nav>
 

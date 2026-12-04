@@ -29,4 +29,8 @@ export const VIEW_META = {
 		title: "Employees",
 		subtitle: "Staff directory, roles, and active roster",
 	},
+	users: {
+		title: "User Management",
+		subtitle: "Administrator account provisioning, roles, and access status",
+	},
 };

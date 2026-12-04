@@ -366,4 +366,58 @@ class SecurityIntegrationTest {
 		mockMvc.perform(get("/api/employees").session(cust1Session)).andExpect(status().isForbidden());
 		mockMvc.perform(get("/api/bookings").session(cust1Session)).andExpect(status().isForbidden());
 	}
+
+	@Test
+	void publicRegistration_createsCustomerUserAndProfileSafely() throws Exception {
+		// CSRF required
+		mockMvc.perform(post("/api/auth/register")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"firstName":"New","lastName":"Guest","username":"reg_guest1","email":"reg1@example.com","phone":"+1 555-200-0001","password":"StrongPass123"}
+								"""))
+				.andExpect(status().isForbidden());
+
+		// Client-supplied role is ignored; always CUSTOMER
+		mockMvc.perform(post("/api/auth/register")
+						.with(csrf())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"firstName":"New","lastName":"Guest","username":"reg_guest1","email":"reg1@example.com","phone":"+1 555-200-0001","password":"StrongPass123","role":"ADMIN"}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.username").value("reg_guest1"))
+				.andExpect(jsonPath("$.role").value("CUSTOMER"))
+				.andExpect(jsonPath("$.customerId").isNumber())
+				.andExpect(jsonPath("$.password").doesNotExist())
+				.andExpect(jsonPath("$.passwordHash").doesNotExist());
+
+		// Duplicate username rejected
+		mockMvc.perform(post("/api/auth/register")
+						.with(csrf())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"firstName":"Other","lastName":"Guest","username":"reg_guest1","email":"other@example.com","phone":"+1 555-200-0002","password":"StrongPass123"}
+								"""))
+				.andExpect(status().isConflict());
+
+		// Duplicate email rejected
+		mockMvc.perform(post("/api/auth/register")
+						.with(csrf())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"firstName":"Other","lastName":"Guest","username":"reg_guest2","email":"reg1@example.com","phone":"+1 555-200-0003","password":"StrongPass123"}
+								"""))
+				.andExpect(status().isConflict());
+
+		// Newly registered customer can log in
+		mockMvc.perform(post("/api/auth/login")
+						.with(csrf())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"username":"reg_guest1","password":"StrongPass123"}
+								"""))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.role").value("CUSTOMER"))
+				.andExpect(jsonPath("$.customerId").isNumber());
+	}
 }

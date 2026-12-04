@@ -5,6 +5,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -15,6 +16,7 @@ import com.hotel.management.exception.DuplicateResourceException;
 import com.hotel.management.exception.ResourceNotFoundException;
 import com.hotel.management.service.UserService;
 import java.time.LocalDateTime;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -36,6 +38,38 @@ class UserControllerTest {
 	private UserResponse sampleUser() {
 		LocalDateTime now = LocalDateTime.of(2026, 12, 1, 10, 0);
 		return new UserResponse(1L, "staff_user", UserRole.STAFF, true, now, now);
+	}
+
+	@Test
+	void getAllUsers_returnsList() throws Exception {
+		when(userService.getAllUsers()).thenReturn(List.of(sampleUser()));
+
+		mockMvc.perform(get("/api/users"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].username").value("staff_user"))
+				.andExpect(jsonPath("$[0].passwordHash").doesNotExist());
+	}
+
+	@Test
+	void updateUser_returnsUpdatedUser() throws Exception {
+		LocalDateTime now = LocalDateTime.of(2026, 12, 1, 10, 0);
+		UserResponse disabled = new UserResponse(1L, "staff_user", UserRole.STAFF, false, now, now);
+		when(userService.getUserById(1L)).thenReturn(sampleUser());
+		when(userService.updateUser(org.mockito.ArgumentMatchers.eq(1L), any(UserRequest.class))).thenReturn(disabled);
+
+		mockMvc.perform(put("/api/users/1")
+						.with(csrf())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "username": "staff_user",
+								  "role": "STAFF",
+								  "enabled": false
+								}
+								"""))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.enabled").value(false))
+				.andExpect(jsonPath("$.passwordHash").doesNotExist());
 	}
 
 	@Test
