@@ -351,6 +351,18 @@ class SecurityIntegrationTest {
 		mockMvc.perform(get("/api/payments/booking/" + b2.getId()).session(cust1Session)).andExpect(status().isForbidden());
 		mockMvc.perform(get("/api/payments/" + p2.getId()).session(cust1Session)).andExpect(status().isForbidden());
 
+		// Own booking creation allowed
+		mockMvc.perform(post("/api/bookings")
+						.session(cust1Session)
+						.with(csrf())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(String.format("""
+								{"customerId":%d,"roomId":%d,"checkInDate":"2027-08-01","checkOutDate":"2027-08-03","numberOfGuests":1}
+								""", cust1.getId(), room.getId())))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.customerId").value(cust1.getId()))
+				.andExpect(jsonPath("$.roomId").value(room.getId()));
+
 		// Cannot create booking for another customer
 		mockMvc.perform(post("/api/bookings")
 						.session(cust1Session)

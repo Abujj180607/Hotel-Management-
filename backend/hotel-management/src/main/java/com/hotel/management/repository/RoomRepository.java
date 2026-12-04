@@ -4,13 +4,11 @@ import com.hotel.management.entity.Room;
 import com.hotel.management.enums.BookingStatus;
 import com.hotel.management.enums.RoomStatus;
 import com.hotel.management.enums.RoomType;
-import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -24,7 +22,6 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
 
 	List<Room> findByStatus(RoomStatus status);
 
-	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("SELECT r FROM Room r WHERE r.id = :id")
 	Optional<Room> findByIdForUpdate(@Param("id") Long id);
 
